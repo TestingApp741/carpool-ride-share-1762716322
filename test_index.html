@@ -1,0 +1,171 @@
+<header>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carpool App Smoke Test</title>
+  <style>
+    :root {
+      --primary-color: #2a9d8f;
+      --secondary-color: #264653;
+      --background-color: #f0f4f8;
+      --text-color: #333;
+      --border-radius: 6px;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background-color: var(--background-color);
+      font-family: var(--font-family);
+      color: var(--text-color);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      text-align: center;
+    }
+    h1 {
+      color: var(--primary-color);
+      margin-bottom: 0.25rem;
+      font-weight: 700;
+      font-size: 2rem;
+    }
+    p.description {
+      margin-top: 0;
+      margin-bottom: 1.5rem;
+      font-size: 1rem;
+      color: var(--secondary-color);
+    }
+    .status {
+      margin: 1rem auto 2rem;
+      padding: 1rem 1.5rem;
+      border-radius: var(--border-radius);
+      background-color: white;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+      max-width: 320px;
+      font-size: 1rem;
+      color: var(--secondary-color);
+      user-select: none;
+    }
+    button {
+      background-color: var(--primary-color);
+      border: none;
+      border-radius: var(--border-radius);
+      color: white;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 0.6rem 1.2rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      user-select: none;
+    }
+    button:focus-visible {
+      outline: 3px solid #e9c46a;
+      outline-offset: 2px;
+    }
+    button:hover:not(:disabled) {
+      background-color: #21867a;
+    }
+    button:disabled {
+      background-color: #a0cfc9;
+      cursor: not-allowed;
+    }
+    footer {
+      margin-top: auto;
+      font-size: 0.85rem;
+      color: var(--secondary-color);
+      padding: 1rem 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+  </style>
+</header>
+<body>
+  <main role="main" aria-labelledby="page-title">
+    <h1 id="page-title">Carpool App Smoke Test</h1>
+    <p class="description">
+      This page verifies that the UI and server rendering are functioning
+      correctly without relying on external assets.
+    </p>
+    <div
+      id="status"
+      class="status"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      Press the button below to perform a simple server connectivity check.
+    </div>
+    <button id="checkBtn" type="button" aria-describedby="status">
+      Check Server Status
+    </button>
+  </main>
+  <footer>
+    &copy; 2024 Carpool App &mdash; Smoke Test Page
+  </footer>
+  <script>
+    (() => {
+      const statusEl = document.getElementById("status");
+      const checkBtn = document.getElementById("checkBtn");
+
+      // Utility to update status message and ARIA attributes
+      function updateStatus(message, isError = false) {
+        statusEl.textContent = message;
+        statusEl.style.color = isError ? "#e76f51" : "var(--secondary-color)";
+      }
+
+      // Simulate a lightweight server connectivity check via fetch to /api/health or similar
+      async function checkServer() {
+        checkBtn.disabled = true;
+        updateStatus("Checking server status...");
+        try {
+          // Use a minimal endpoint expected to exist for health check
+          const response = await fetch("/api/health", {
+            method: "GET",
+            headers: {
+              Accept: "application/json",
+            },
+            cache: "no-store",
+          });
+
+          if (!response.ok) {
+            throw new Error(
+              `Server responded with status ${response.status} ${response.statusText}`
+            );
+          }
+
+          const data = await response.json();
+
+          if (data.status && data.status.toLowerCase() === "ok") {
+            updateStatus("✅ Server is reachable and responding correctly.");
+          } else {
+            updateStatus(
+              "⚠️ Server responded but status is unexpected.",
+              true
+            );
+          }
+        } catch (error) {
+          updateStatus(
+            `❌ Unable to reach server: ${error.message || error}`,
+            true
+          );
+        } finally {
+          checkBtn.disabled = false;
+          checkBtn.focus();
+        }
+      }
+
+      checkBtn.addEventListener("click", checkServer);
+
+      // Initial focus for accessibility
+      checkBtn.focus();
+    })();
+  </script>
+</body>
